@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TEFAS Serbest Fon Analizi — Mart 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --bg2: #111118;
+    --bg3: #1a1a24;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.13);
+    --text: #e8e8f0;
+    --muted: #7a7a92;
+    --accent: #7c6af7;
+    --accent2: #4fc3a1;
+    --danger: #e05a5a;
+    --warn: #e89a3c;
+    --gold: #d4af6a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .header {
+    padding: 48px 40px 36px;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -80px; right: -80px;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(124,106,247,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .logo-area { display: flex; align-items: center; gap: 12px; }
+  .logo-dot {
+    width: 10px; height: 10px;
+    background: var(--accent);
+    border-radius: 50%;
+    box-shadow: 0 0 12px var(--accent);
+  }
+  .logo-text {
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .header-date {
+    font-size: 11px;
+    color: var(--muted);
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    padding: 5px 14px;
+    border-radius: 20px;
+  }
+  .header-title {
+    margin-top: 28px;
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(28px, 5vw, 44px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+  .header-title span { color: var(--accent); }
+  .header-sub {
+    margin-top: 10px;
+    font-size: 13px;
+    color: var(--muted);
+    max-width: 540px;
+  }
+
+  /* STAT STRIP */
+  .stat-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .stat-cell {
+    background: var(--bg);
+    padding: 20px 24px;
+  }
+  .stat-label { font-size: 10px; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 6px; }
+  .stat-val { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 700; }
+  .stat-val.up { color: var(--accent2); }
+  .stat-val.dn { color: var(--danger); }
+  .stat-val.nt { color: var(--gold); }
+
+  /* MAIN */
+  .main { padding: 32px 40px; max-width: 1100px; }
+
+  /* SECTION TITLE */
+  .sec-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .sec-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* FUND CARDS */
+  .fund-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 10px;
+    overflow: hidden;
+    transition: border-color .2s;
+    cursor: pointer;
+  }
+  .fund-card:hover { border-color: var(--border2); }
+  .fund-card.open { border-color: var(--accent); }
+
+  .fund-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 20px;
+  }
+  .fund-rank {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--border2);
+    min-width: 28px;
+  }
+  .fund-code {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 6px;
+    min-width: 50px;
+    text-align: center;
+  }
+  .fund-info { flex: 1; }
+  .fund-name { font-size: 13px; font-weight: 500; color: var(--text); }
+  .fund-mgr { font-size: 11px; color: var(--muted); margin-top: 1px; }
+  .fund-returns {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+  }
+  .fund-r1y {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .fund-r1m { font-size: 11px; color: var(--muted); }
+  .fund-bar {
+    height: 2px;
+    background: var(--bg3);
+    margin: 0 20px 12px;
+    border-radius: 1px;
+    overflow: hidden;
+  }
+  .fund-bar-fill { height: 100%; border-radius: 1px; transition: width .4s ease; }
+
+  /* WARN BADGE */
+  .warn-badge {
+    font-size: 10px;
+    font-weight: 500;
+    padding: 2px 7px;
+    border-radius: 3px;
+    background: rgba(232,154,60,0.15);
+    color: var(--warn);
+    margin-left: 8px;
+  }
+
+  /* DETAIL PANEL */
+  .detail {
+    display: none;
+    background: var(--bg3);
+    border-top: 1px solid var(--border);
+    padding: 20px;
+  }
+  .detail.open { display: block; }
+
+  .detail-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  @media(max-width:600px){ .detail-grid { grid-template-columns: repeat(3,1fr); } }
+
+  .dg-cell {
+    background: var(--bg2);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .dg-l { font-size: 10px; color: var(--muted); margin-bottom: 3px; }
+  .dg-v { font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 600; }
+  .dg-v.pos { color: var(--accent2); }
+  .dg-v.neg { color: var(--danger); }
+  .dg-v.neu { color: var(--gold); }
+
+  /* STOCKS */
+  .stocks-title {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    font-weight: 500;
+  }
+  .stocks-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .stock-item {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .stock-top { display: flex; justify-content: space-between; align-items: center; }
+  .stock-ticker { font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700; color: var(--accent); }
+  .stock-wt { font-size: 12px; color: var(--gold); font-weight: 500; }
+  .stock-sn { font-size: 10px; color: var(--muted); margin-top: 2px; }
+  .stock-bar2 { height: 2px; background: var(--bg3); border-radius: 1px; margin: 6px 0 4px; }
+  .stock-bar2-fill { height: 100%; border-radius: 1px; background: var(--accent); }
+  .stock-sig {
+    display: inline-block;
+    font-size: 9px; font-weight: 600;
+    padding: 2px 6px; border-radius: 2px;
+    letter-spacing: 0.05em;
+  }
+  .sig-al { background: rgba(79,195,161,0.15); color: var(--accent2); }
+  .sig-tut { background: rgba(232,154,60,0.12); color: var(--warn); }
+  .sig-dk { background: rgba(224,90,90,0.15); color: var(--danger); }
+  .sig-em { background: rgba(212,175,106,0.12); color: var(--gold); }
+  .stock-desc { font-size: 10px; color: var(--muted); margin-top: 5px; line-height: 1.5; }
+
+  /* ANALYSIS TABS */
+  .atab-row { display: flex; gap: 6px; margin-bottom: 10px; }
+  .atab {
+    font-size: 11px;
+    padding: 4px 12px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    cursor: pointer;
+    background: transparent;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    transition: all .15s;
+  }
+  .atab.on {
+    background: rgba(124,106,247,0.15);
+    color: var(--accent);
+    border-color: rgba(124,106,247,0.3);
+  }
+  .atext { font-size: 12px; color: var(--muted); line-height: 1.8; }
+  .atext strong { color: var(--text); font-weight: 500; }
+
+  /* GÜMÜŞ SECTION */
+  .gumus-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .gumus-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .gc-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+  .gc-code { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; color: var(--gold); }
+  .gc-r1y { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; color: var(--accent2); }
+  .gc-name { font-size: 11px; color: var(--muted); }
+  .gc-meta { display: flex; gap: 12px; margin-top: 8px; }
+  .gc-m { font-size: 10px; color: var(--muted); }
+  .gc-m span { color: var(--text); font-weight: 500; }
+
+  /* OTHER FUNDS */
+  .other-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .oc-left {}
+  .oc-code { font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700; color: var(--text); }
+  .oc-name { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .oc-tag { font-size: 10px; color: var(--muted); font-style: italic; }
+  .oc-right { text-align: right; }
+  .oc-r1y { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; color: var(--accent2); }
+  .oc-r3m { font-size: 11px; color: var(--muted); }
+
+  /* DISCLAIMER */
+  .disclaimer {
+    margin: 40px 40px 40px;
+    padding: 16px 20px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg2);
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+  .disclaimer strong { color: var(--text); }
+
+  /* FOOTER */
+  .footer {
+    padding: 20px 40px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .footer-l { font-size: 11px; color: var(--muted); }
+  .footer-r { font-size: 11px; color: var(--muted); }
+
+  /* DIVIDER */
+  .divider { height: 1px; background: var(--border); margin: 28px 0; }
+
+  @media(max-width:600px){
+    .header, .main, .disclaimer, .footer { padding-left: 20px; padding-right: 20px; }
+    .stat-cell { padding: 14px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-top">
+    <div class="logo-area">
+      <div class="logo-dot"></div>
+      <div class="logo-text">TEFAS Analiz Raporu</div>
+    </div>
+    <div class="header-date">Mart 2026 · Veriler: TEFAS.gov.tr</div>
+  </div>
+  <div class="header-title">
+    TEFAS <span>Serbest Fon</span><br>Getiri Analizi
+  </div>
+  <div class="header-sub">Son 1 yıl getiri sıralaması, portföy dağılımları ve öne çıkan hisselerin teknik &amp; temel analizi. Tüm veriler TEFAS resmi kaynaklı.</div>
+</div>
+
+<!-- STAT STRIP -->
+<div class="stat-strip">
+  <div class="stat-cell">
+    <div class="stat-label">1 yıl #1 serbest fon</div>
+    <div class="stat-val up">+1.613%</div>
+  </div>
+  <div class="stat-cell">
+    <div class="stat-label">TLY — 5 yıl getiri</div>
+    <div class="stat-val up">+456.419%</div>
+  </div>
+  <div class="stat-cell">
+    <div class="stat-label">BIST-100 kıyası</div>
+    <div class="stat-val nt">~%30–40</div>
+  </div>
+  <div class="stat-cell">
+    <div class="stat-label">THV son 3 ay</div>
+    <div class="stat-val dn">−66.4%</div>
+  </div>
+  <div class="stat-cell">
+    <div class="stat-label">Nitelikli yatırımcı eşiği</div>
+    <div class="stat-val nt">1 Mlr TL</div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- SERBEST FONLAR -->
+  <div class="sec-title">Serbest şemsiye fonları — 1 yıl getiri sıralaması</div>
+
+  <div id="fund-list"></div>
+
+  <div class="divider"></div>
+
+  <!-- DİĞER KATEGORİLER -->
+  <div class="sec-title">Diğer kategoriler — listenizdeki dikkat çekici fonlar</div>
+
+  <div class="other-card">
+    <div class="oc-left">
+      <div class="oc-code">PHE</div>
+      <div class="oc-name">Pusula Portföy Hisse Senedi Fonu (HSYF)</div>
+      <div class="oc-tag">Hisse Senedi Şemsiye Fonu</div>
+    </div>
+    <div class="oc-right">
+      <div class="oc-r1y">+138.4%</div>
+      <div class="oc-r3m">3 ay: +76.1%</div>
+    </div>
+  </div>
+  <div class="other-card">
+    <div class="oc-left">
+      <div class="oc-code">BIH</div>
+      <div class="oc-name">Pardus Portföy Birinci Hisse Senedi (TL) Fonu (HSYF)</div>
+      <div class="oc-tag">Hisse Senedi Şemsiye Fonu</div>
+    </div>
+    <div class="oc-right">
+      <div class="oc-r1y">+123.6%</div>
+      <div class="oc-r3m">3 ay: +14.3%</div>
+    </div>
+  </div>
+  <div class="other-card">
+    <div class="oc-left">
+      <div class="oc-code">PBR</div>
+      <div class="oc-name">Pusula Portföy Birinci Değişken Fon</div>
+      <div class="oc-tag">Değişken Şemsiye Fonu</div>
+    </div>
+    <div class="oc-right">
+      <div class="oc-r1y">+114.1%</div>
+      <div class="oc-r3m">3 ay: +57.1%</div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- GÜMÜŞ FONLARI -->
+  <div class="sec-title">Gümüş fonları — emtia bazlı tek kategori</div>
+
+  <div class="gumus-grid" id="gumus-grid"></div>
+
+  <div style="background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px 16px;font-size:12px;color:var(--muted);line-height:1.8">
+    <strong style="color:var(--text);font-family:'Syne',sans-serif;font-size:12px">Gümüş fonları hakkında:</strong>
+    Tüm gümüş fonları son 1 yılda <strong style="color:var(--gold)">%125–133</strong> bandında kapanmış. Ancak son 3 ayda <strong style="color:var(--danger)">−%1 ile −%5</strong> arasında geri çekilme var — gümüş ons fiyatı 2025 ortası zirvesinden yatay-aşağı döndü. IOG (İş Portföy) en uzun geçmişe sahip fon; 5 yılda <strong style="color:var(--accent2)">%1215</strong> ile listede en yüksek uzun vadeli getiri. Fon sepeti yapısındakiler bireysel yatırımcılara da erişilebilir olabilir.
+  </div>
+
+</div>
+
+<!-- DISCLAIMER -->
+<div class="disclaimer">
+  <strong>⚠ Yasal Uyarı:</strong> Bu rapor yalnızca bilgilendirme amaçlıdır ve yatırım danışmanlığı kapsamında değildir. Getiri verileri TEFAS resmi platformundan alınmıştır. Portföy dağılımı bilgileri KAP üzerinden yayımlanan en güncel fon raporlarına dayanmaktadır. Geçmiş dönem performansı gelecekteki getiriyi garanti etmez. <strong>Serbest fonlar yalnızca en az 1 milyon TL finansal varlığa sahip nitelikli yatırımcılara açıktır.</strong> Yatırım kararı almadan önce yetkili bir yatırım danışmanına başvurunuz.
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  <div class="footer-l">TEFAS Serbest Fon Analizi · Mart 2026</div>
+  <div class="footer-r">Veri: tefas.gov.tr · Portföy: KAP / ekofin.net</div>
+</div>
+
+<script>
+const funds = [
+  {
+    rank: 1, code: "TLY", name: "Tera Portföy Birinci Serbest Fon", mgr: "Tera Portföy",
+    r1y: 1613.16, r1m: 18.10, r3m: 61.44, r6m: 218.24, rytd: 55.28, r3y: 35870.69, r5y: 456419.48,
+    color: "#7c6af7", warn: null,
+    stocks: [
+      { t: "DSTKF", n: "Destek Finans Faktoring", w: 25.67, sig: "tut",
+        desc: "Şubat 2026 portföyünde %25.67 ile en büyük pay. 1 yılda ~%3500 yükseldi, ATH ~1934 TL. F/K 154, FAVÖK marjı %68. Devre kesici sıklığı yüksek volatiliteye işaret ediyor." },
+      { t: "TERA", n: "Tera Yatırım Menkul Değerler", w: 19.23, sig: "tut",
+        desc: "Tera Portföy'ün ana şirketi. Son 1 yılda yatırımcısına %4400+ getiri sağladı. Güçlü trend sonrası yorulma sinyalleri mevcut." },
+      { t: "PEKGY", n: "Peker Gayrimenkul YO", w: 13.09, sig: "tut",
+        desc: "F/K 339–792 gibi çok yüksek çarpan. SPK idari para cezasına rağmen güçlü seyir. Çanak formasyonu tamamlandı, 14.5–15 TL güçlü direnç." },
+      { t: "TRHOL", n: "Tera Finansal Yatırımlar Holding", w: 6.67, sig: "tut",
+        desc: "Tera ekosistemin holding ayağı. Son 1 yılda %4400+. Mart 2026'da devre kesici ve temettü kararı. Yüksek volatilite." },
+    ],
+    temel: "TLY'nin olağanüstü getirisinin özünde <strong>Tera ekosistemi konsantrasyonu</strong> yatıyor. Fon kendi büyümesini portföy değerine yansıtmış. Üst 4 pozisyon (DSTKF, TERA, PEKGY, TRHOL) portföyün ~%65'ini oluşturuyor. Bu konsantrasyon hem yüksek getirinin hem de yüksek riskin kaynağı.",
+    teknik: "Fon birim fiyatı ~4.605 TL. Son 1 ay +%18, son 3 ay +%61. Portföydeki hisselerin tamamı yüksek volatilite ve devre kesici riski taşıyor. Momentum güçlü ancak <strong>konsantrasyon riski kritik seviyede</strong>. Yukarı yönlü hareket için DSTKF ve TERA fiyatlarının seyrini takip etmek gerekiyor."
+  },
+  {
+    rank: 2, code: "DFI", name: "Atlas Portföy Serbest Fon", mgr: "Atlas Portföy",
+    r1y: 861.07, r1m: 9.53, r3m: 30.77, r6m: 195.07, rytd: 28.76, r3y: 1664.11, r5y: null,
+    color: "#4fc3a1", warn: null,
+    stocks: [
+      { t: "Çoklu varlık", n: "Hisse, altın, para piyasası, TL tahvil", w: null, sig: "em",
+        desc: "Herhangi bir yatırım kısıtı yok; varlık çeşitlendirmesi esas. Hisse senedi, varant, devlet tahvili, özel sektör tahvili içeriyor. Aktif rotasyon stratejisi." },
+    ],
+    temel: "Atlas Portföy Serbest Fon, TLY'nin aksine <strong>geniş evrenli çeşitlendirme stratejisi</strong> izliyor. Yerli/yabancı hisse, altın, para piyasası ve TL tahvilden oluşan dengeli portföy. 1 yılda %861 ile TLY'nin arkasında ama uzun vadede daha sürdürülebilir yapı.",
+    teknik: "Son 1 ay %9.5, son 3 ay %30.8 ile ivme artıyor. 6 ayda %195 ile altın ve BIST rallisinin iki sürücüsünden faydalanmış. Daha çeşitlendirilmiş yapısı sayesinde THV gibi sert kayıplardan korunuyor. Son KAP bildirimleri atlasportfoy.com üzerinden takip edilebilir."
+  },
+  {
+    rank: 3, code: "THV", name: "Ata Portföy Barbaros Hisse Senedi Serbest Fon (HSYF)", mgr: "Ata Portföy",
+    r1y: 303.72, r1m: -69.58, r3m: -66.39, r6m: -6.70, rytd: -65.77, r3y: 994.38, r5y: 7540.00,
+    color: "#e05a5a", warn: "Son 3 ay: −66%",
+    stocks: [
+      { t: "KLRHO", n: "Kiler Holding", w: 99.22, sig: "dk",
+        desc: "Aralık 2025 raporunda portföyün %99.22'si KLRHO. Bu konsantrasyon Ocak–Mart 2026'da %−70 gibi sert kayba yol açtı. ATH 689.5 TL'den ~100–150 TL bandına geriledi. Beta 1.65 ile endekse çok daha oynak." },
+    ],
+    temel: "THV'nin 1 yıllık %303 getirisi <strong>yanıltıcı</strong> — geçmiş dönemin güçlü rallisinden kalmış. Bugün itibarıyla son 3 ayda %−66, yılbaşından bu yana %−65.8 gibi ağır kayıp söz konusu. İzahname 10–15 hisse öngörse de fiili portföy tek hisseye (%99 KLRHO) yoğunlaşmış.",
+    teknik: "Son 1 ayda %−69.6 ile listede en sert düşen fon. KLRHO ATH'den sert geri çekilmesi doğrudan fona yansıdı. Fundflux kaynağı fonu 'Ata Portföy Altıncı Serbest' olarak da tanımlıyor — isim değişikliği yaşanmış olabilir. Fonda yatırım yapmadan önce <strong>KLRHO'nun güncel durumu</strong> mutlaka incelenmeli."
+  },
+  {
+    rank: 4, code: "FMG", name: "QNB Portföy Gümüş Serbest Fon", mgr: "QNB Portföy",
+    r1y: 132.85, r1m: -20.16, r3m: -4.18, r6m: 59.22, rytd: -1.51, r3y: null, r5y: null,
+    color: "#d4af6a", warn: null,
+    stocks: [
+      { t: "Gümüş emtiası", n: "Fiziksel / sentetik gümüş pozisyonu", w: null, sig: "em",
+        desc: "Serbest fon kategorisinde gümüş temalı tek özel fon. Gümüş ons fiyatıyla doğrudan korelasyon. Son 1 ay −%20 ile gümüş fiyatındaki geri çekilme yansımış." },
+    ],
+    temel: "Yalnızca <strong>gümüş fiyatına bağlı</strong> getiri. TLY ve DFI ile karşılaştırılamaz; ayrı bir varlık sınıfı. 1 yılda %132.9 güçlü ama son 6 ayda gümüş yatay-aşağı seyretti.",
+    teknik: "Altın/gümüş oranı takip edilmeli. Gümüş ons Mart 2026'da yeniden baskı altında. Kısa vadeli momentum negatif. Uzun vadeli enflasyon korunması hikayesi devam ediyor."
+  },
+  {
+    rank: 5, code: "IOG", name: "İş Portföy Gümüş Serbest Fon", mgr: "İş Portföy",
+    r1y: 125.42, r1m: -20.69, r3m: -6.90, r6m: 53.16, rytd: -5.35, r3y: 549.01, r5y: 1215.07,
+    color: "#d4af6a", warn: null,
+    stocks: [
+      { t: "Gümüş emtiası", n: "Fiziksel / sentetik gümüş pozisyonu", w: null, sig: "em",
+        desc: "Gümüş serbest fon kategorisinin en köklü fonu. 3 yılda %549, 5 yılda %1215 ile listede en uzun vadeli güçlü geçmiş." },
+    ],
+    temel: "Uzun vadeli gümüş yatırımcısı için en oturmuş fon. <strong>5 yılda %1215 getiri</strong> ile güçlü birikim hikayesi. 3 yıl verisi diğer gümüş fonlarının önünde.",
+    teknik: "Kısa vadede tüm gümüş fonlarıyla paralel hareket. Son 1 ay −%20.7. Uzun vadeli trende pozitif yaklaşım sürdürülebilir."
+  }
+];
+
+const gumusData = [
+  { code:"FMG", name:"QNB Portföy Gümüş Serbest Fon", mgr:"QNB", r1y:132.85, r3y:null, r5y:null },
+  { code:"GMC", name:"TEB Portföy Gümüş Fon Sepeti Fonu", mgr:"TEB", r1y:130.02, r3y:526.33, r5y:null },
+  { code:"DMG", name:"Deniz Portföy Gümüş Fon Sepeti Fonu", mgr:"Deniz", r1y:128.68, r3y:518.37, r5y:null },
+  { code:"KGM", name:"Kuveyt Türk Portföy Gümüş Katılım Fon Sepeti", mgr:"Kuveyt Türk", r1y:128.37, r3y:null, r5y:null },
+  { code:"MJG", name:"Aktif Portföy Gümüş Fon Sepeti Fonu", mgr:"Aktif", r1y:126.45, r3y:530.14, r5y:null },
+  { code:"YZG", name:"Yapı Kredi Portföy Gümüş Fon Sepeti Fonu", mgr:"YKP", r1y:126.12, r3y:520.78, r5y:1138.80 },
+  { code:"GUM", name:"Ak Portföy Gümüş Fon Sepeti Fonu", mgr:"Ak", r1y:125.48, r3y:506.08, r5y:1107.58 },
+  { code:"GTZ", name:"Garanti Portföy Gümüş Fon Sepeti Fonu", mgr:"Garanti", r1y:125.43, r3y:510.84, r5y:1080.43 },
+  { code:"IOG", name:"İş Portföy Gümüş Serbest Fon", mgr:"İş", r1y:125.42, r3y:549.01, r5y:1215.07 },
+];
+
+let openIdx = -1;
+
+function fmt(v, dec=2){
+  if(v===null||v===undefined) return '—';
+  const s = Math.abs(v).toLocaleString('tr-TR',{minimumFractionDigits:dec,maximumFractionDigits:dec});
+  return (v>=0?'+':'-') + s + '%';
+}
+
+function sigLabel(s){ return {al:'AL',tut:'TUT',dk:'DİKKAT',em:'EMTİA'}[s]||s; }
+function sigCls(s){ return {al:'sig-al',tut:'sig-tut',dk:'sig-dk',em:'sig-em'}[s]||'sig-tut'; }
+
+function renderFunds(){
+  const container = document.getElementById('fund-list');
+  const maxR = Math.max(...funds.map(f=>f.r1y));
+  funds.forEach((f,i)=>{
+    const barW = Math.max(2, (f.r1y/maxR*100)).toFixed(1);
+    const retColor = f.r1y >= 0 ? '#4fc3a1' : '#e05a5a';
+    const warnHtml = f.warn ? `<span class="warn-badge">${f.warn}</span>` : '';
+    const card = document.createElement('div');
+    card.className = 'fund-card';
+    card.id = 'fc'+i;
+    card.innerHTML = `
+      <div class="fund-header" onclick="toggle(${i})">
+        <div class="fund-rank">0${f.rank}</div>
+        <div class="fund-code" style="background:${f.color}22;color:${f.color}">${f.code}</div>
+        <div class="fund-info">
+          <div class="fund-name">${f.name} ${warnHtml}</div>
+          <div class="fund-mgr">${f.mgr}</div>
+        </div>
+        <div class="fund-returns">
+          <div class="fund-r1y" style="color:${retColor}">${fmt(f.r1y)}</div>
+          <div class="fund-r1m">1 ay: ${fmt(f.r1m)}</div>
+        </div>
+      </div>
+      <div class="fund-bar"><div class="fund-bar-fill" style="width:${barW}%;background:${f.color}"></div></div>
+      <div class="detail" id="det${i}"></div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function toggle(i){
+  const det = document.getElementById('det'+i);
+  const card = document.getElementById('fc'+i);
+  if(openIdx === i){
+    det.classList.remove('open');
+    card.classList.remove('open');
+    openIdx = -1;
+    return;
+  }
+  if(openIdx !== -1){
+    document.getElementById('det'+openIdx).classList.remove('open');
+    document.getElementById('fc'+openIdx).classList.remove('open');
+  }
+  openIdx = i;
+  card.classList.add('open');
+  buildDetail(i);
+  det.classList.add('open');
+  setTimeout(()=>card.scrollIntoView({behavior:'smooth',block:'nearest'}),80);
+}
+
+function buildDetail(i){
+  const f = funds[i];
+  const det = document.getElementById('det'+i);
+  if(det.dataset.built) return;
+  det.dataset.built = '1';
+
+  const periods = [
+    {l:'1 Ay', v:f.r1m},{l:'3 Ay',v:f.r3m},{l:'6 Ay',v:f.r6m},
+    {l:'Yılbaşı',v:f.rytd},{l:'3 Yıl',v:f.r3y},{l:'5 Yıl',v:f.r5y}
+  ];
+  const pgHtml = periods.map(p=>{
+    const cls = p.v===null ? 'neu' : p.v>=0 ? 'pos' : 'neg';
+    return `<div class="dg-cell"><div class="dg-l">${p.l}</div><div class="dg-v ${cls}">${fmt(p.v)}</div></div>`;
+  }).join('');
+
+  const maxW = Math.max(...f.stocks.filter(s=>s.w).map(s=>s.w), 1);
+  const sHtml = f.stocks.map(s=>{
+    const bw = s.w ? Math.round(s.w/maxW*100) : 60;
+    return `<div class="stock-item">
+      <div class="stock-top">
+        <span class="stock-ticker">${s.t}</span>
+        ${s.w?`<span class="stock-wt">%${s.w}</span>`:''}
+      </div>
+      <div class="stock-sn">${s.n}</div>
+      <div class="stock-bar2"><div class="stock-bar2-fill" style="width:${bw}%;background:${f.color}"></div></div>
+      <span class="stock-sig ${sigCls(s.sig)}">${sigLabel(s.sig)}</span>
+      <div class="stock-desc">${s.desc}</div>
+    </div>`;
+  }).join('');
+
+  det.innerHTML = `
+    <div class="detail-grid">${pgHtml}</div>
+    <div class="stocks-title">Portföy — en yüksek ağırlıklı pozisyonlar (son KAP raporu)</div>
+    <div class="stocks-grid">${sHtml}</div>
+    <div class="atab-row">
+      <button class="atab on" onclick="sw(${i},'t',this)">Temel analiz</button>
+      <button class="atab" onclick="sw(${i},'k',this)">Teknik analiz</button>
+    </div>
+    <div id="at-t-${i}" class="atext">${f.temel}</div>
+    <div id="at-k-${i}" class="atext" style="display:none">${f.teknik}</div>
+  `;
+}
+
+function sw(i, which, btn){
+  btn.closest('.detail').querySelectorAll('.atab').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  document.getElementById('at-t-'+i).style.display = which==='t'?'block':'none';
+  document.getElementById('at-k-'+i).style.display = which==='k'?'block':'none';
+}
+
+function renderGumus(){
+  const g = document.getElementById('gumus-grid');
+  gumusData.forEach(f=>{
+    g.innerHTML += `<div class="gumus-card">
+      <div class="gc-top">
+        <span class="gc-code">${f.code}</span>
+        <span class="gc-r1y">+${f.r1y.toFixed(2)}%</span>
+      </div>
+      <div class="gc-name">${f.name}</div>
+      <div class="gc-meta">
+        <div class="gc-m">3 yıl: <span>${f.r3y?'+'+f.r3y.toFixed(0)+'%':'—'}</span></div>
+        <div class="gc-m">5 yıl: <span>${f.r5y?'+'+f.r5y.toFixed(0)+'%':'—'}</span></div>
+      </div>
+    </div>`;
+  });
+}
+
+renderFunds();
+renderGumus();
+</script>
+</body>
+</html>
